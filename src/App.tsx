@@ -26,6 +26,7 @@ function App() {
   const [swingRight, setSwingRight] = useState(false)
   const [edgeHold, setEdgeHold] = useState(20)
   const [targetSize, setTargetSize] = useState(140)
+  const [settingsHydrated, setSettingsHydrated] = useState(false)
   const [voiceFlags, setVoiceFlags] = useState({
     start: false,
     left60: false,
@@ -40,6 +41,46 @@ function App() {
   const { playVoiceCue, stopVoice } = useVoiceCues()
 
   useMetronome(bpm, metronomeOn, audioCtxRef)
+
+  useEffect(() => {
+    if (settingsHydrated) return
+    try {
+      const raw = typeof window !== 'undefined' ? window.localStorage.getItem('vor-settings-v1') : null
+      if (!raw) {
+        setSettingsHydrated(true)
+        return
+      }
+      const parsed = JSON.parse(raw)
+      if (parsed.mode) setMode(parsed.mode)
+      if (parsed.duration) setDuration(parsed.duration)
+      if (parsed.bpm) setBpm(parsed.bpm)
+      if (parsed.targetSpan) setTargetSpan(parsed.targetSpan)
+      if (parsed.edgeHold !== undefined) setEdgeHold(parsed.edgeHold)
+      if (parsed.targetSize) setTargetSize(parsed.targetSize)
+    } catch {
+      // ignore bad cache
+    } finally {
+      setSettingsHydrated(true)
+    }
+  }, [settingsHydrated])
+
+  useEffect(() => {
+    if (!settingsHydrated) return
+    if (typeof window === 'undefined') return
+    const payload = {
+      mode,
+      duration,
+      bpm,
+      targetSpan,
+      edgeHold,
+      targetSize,
+    }
+    try {
+      window.localStorage.setItem('vor-settings-v1', JSON.stringify(payload))
+    } catch {
+      // ignore write failures
+    }
+  }, [mode, duration, bpm, targetSpan, edgeHold, targetSize, settingsHydrated])
 
   useEffect(() => {
     if (isRunning) return undefined
