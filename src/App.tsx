@@ -11,6 +11,7 @@ import { useMetronome } from './hooks/useMetronome'
 import { useCelebration } from './hooks/useCelebration'
 import { playCompletionChime } from './utils/sounds'
 import type { Mode } from './types'
+import { useVoiceCues, type VoiceCategory } from './hooks/useVoiceCues'
 
 function App() {
   const [mode, setMode] = useState<Mode>('x1')
@@ -25,9 +26,18 @@ function App() {
   const [swingRight, setSwingRight] = useState(false)
   const [edgeHold, setEdgeHold] = useState(20)
   const [targetSize, setTargetSize] = useState(140)
+  const [voiceFlags, setVoiceFlags] = useState({
+    start: false,
+    left60: false,
+    left45: false,
+    left30: false,
+    left15: false,
+    countdown: false,
+  })
 
   const { audioCtxRef, resumeAudio } = useAudioEngine()
   const { showCelebration, confetti, launchCelebration, resetCelebration } = useCelebration()
+  const { playVoiceCue, stopVoice } = useVoiceCues()
 
   useMetronome(bpm, metronomeOn, audioCtxRef)
 
@@ -38,13 +48,33 @@ function App() {
 
   useEffect(() => {
     if (!isRunning) return undefined
+    const thresholds: Array<{ limit: number; key: keyof typeof voiceFlags; cue: VoiceCategory }> = [
+      { limit: 60, key: 'left60', cue: 'left_60' },
+      { limit: 45, key: 'left45', cue: 'left_45' },
+      { limit: 30, key: 'left30', cue: 'left_30' },
+      { limit: 15, key: 'left15', cue: 'left_15' },
+      { limit: 5, key: 'countdown', cue: 'countdown_5' },
+    ]
+    thresholds.forEach(({ limit, key, cue }) => {
+      const hasEnoughTime = limit === 5 ? duration >= 5 : duration > limit
+      if (remaining <= limit && !voiceFlags[key] && hasEnoughTime) {
+        playVoiceCue(cue)
+        setVoiceFlags((prev) => ({ ...prev, [key]: true }))
+      }
+    })
+  }, [duration, isRunning, playVoiceCue, remaining, voiceFlags])
+
+  useEffect(() => {
+    if (!isRunning) return undefined
     const interval = setInterval(() => {
       setRemaining((prev) => {
         if (prev <= 1) {
           setIsRunning(false)
           setMetronomeOn(false)
           setHasStarted(false)
+          stopVoice()
           void playCompletionChime(audioCtxRef)
+          playVoiceCue('session_end')
           launchCelebration()
           return 0
         }
@@ -86,12 +116,25 @@ function App() {
     if (isPreparing) {
       setPrepCountdown(null)
       setHasStarted(false)
+      stopVoice()
       return
     }
     if (isRunning) {
       setIsRunning(false)
       setMetronomeOn(false)
       return
+    }
+    const startingFresh = remaining === duration || remaining === 0 || !hasStarted
+    if (startingFresh) {
+      playVoiceCue('session_start')
+      setVoiceFlags({
+        start: true,
+        left60: false,
+        left45: false,
+        left30: false,
+        left15: false,
+        countdown: false,
+      })
     }
     if (remaining === 0) {
       setRemaining(duration)
@@ -109,6 +152,15 @@ function App() {
     setMetronomeOn(false)
     setHasStarted(false)
     resetCelebration()
+    stopVoice()
+    setVoiceFlags({
+      start: false,
+      left60: false,
+      left45: false,
+      left30: false,
+      left15: false,
+      countdown: false,
+    })
   }
 
   const handleToggleMetronome = () => {
