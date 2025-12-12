@@ -15,9 +15,6 @@ const voiceLibrary: Record<VoiceCategory, string[]> = {
     '/vor_trainer_audio_en/session_start/neutral_2.mp3',
     '/vor_trainer_audio_en/session_start/neutral_3.mp3',
     '/vor_trainer_audio_en/session_start/calm.mp3',
-    '/vor_trainer_audio_en/session_start/calm_2.mp3',
-    '/vor_trainer_audio_en/session_start/motivational.mp3',
-    '/vor_trainer_audio_en/session_start/motivational_2.mp3',
   ],
   session_end: [
     '/vor_trainer_audio_en/session_end/neutral.mp3',
@@ -52,8 +49,9 @@ const voiceLibrary: Record<VoiceCategory, string[]> = {
     '/vor_trainer_audio_en/15s_left/calm_2.mp3',
   ],
   countdown_5: [
-    '/vor_trainer_audio_en/countdown/last_5.mp3',
-    '/vor_trainer_audio_en/countdown/5_to_1.mp3',
+    '/vor_trainer_audio_en/countdown/5_sec.mp3',
+    '/vor_trainer_audio_en/countdown/5_sec_2.mp3',
+    '/vor_trainer_audio_en/countdown/5_sec_3.mp3',
   ],
 }
 

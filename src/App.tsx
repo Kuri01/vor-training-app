@@ -6,6 +6,7 @@ import { MetronomePanel } from './components/MetronomePanel'
 import { InstructionsPanel } from './components/InstructionsPanel'
 import { SessionOverlay } from './components/SessionOverlay'
 import { CelebrationOverlay } from './components/CelebrationOverlay'
+import { SupportPrompt } from './components/SupportPrompt'
 import { useAudioEngine } from './hooks/useAudioEngine'
 import { useMetronome } from './hooks/useMetronome'
 import { useCelebration } from './hooks/useCelebration'
@@ -27,6 +28,8 @@ function App() {
   const [edgeHold, setEdgeHold] = useState(20)
   const [targetSize, setTargetSize] = useState(140)
   const [settingsHydrated, setSettingsHydrated] = useState(false)
+  const [supportEligible, setSupportEligible] = useState(false)
+  const [showSupportPrompt, setShowSupportPrompt] = useState(false)
   const [voiceFlags, setVoiceFlags] = useState({
     start: false,
     left60: false,
@@ -117,6 +120,7 @@ function App() {
           void playCompletionChime(audioCtxRef)
           playVoiceCue('session_end')
           launchCelebration()
+          setSupportEligible(Math.random() < 0.25)
           return 0
         }
         return prev - 1
@@ -152,6 +156,12 @@ function App() {
     }, beatMs)
     return () => clearInterval(interval)
   }, [overlayActive, mode, metronomeOn, beatMs])
+
+  useEffect(() => {
+    if (showCelebration || !supportEligible) return
+    setShowSupportPrompt(true)
+    setSupportEligible(false)
+  }, [showCelebration, supportEligible])
 
   const handleStartPause = () => {
     if (isPreparing) {
@@ -194,6 +204,8 @@ function App() {
     setHasStarted(false)
     resetCelebration()
     stopVoice()
+    setSupportEligible(false)
+    setShowSupportPrompt(false)
     setVoiceFlags({
       start: false,
       left60: false,
@@ -257,7 +269,14 @@ function App() {
         onEnd={handleReset}
       />
 
-      <CelebrationOverlay visible={showCelebration} confetti={confetti} />
+      <CelebrationOverlay
+        visible={showCelebration}
+        confetti={confetti}
+      />
+      <SupportPrompt
+        visible={showSupportPrompt}
+        onClose={() => setShowSupportPrompt(false)}
+      />
     </div>
   )
 }
