@@ -414,6 +414,7 @@ h1 {
 }
 
 .prep-circle {
+  position: relative;
   width: clamp(180px, 35vw, 240px);
   aspect-ratio: 1 / 1;
   border-radius: 50%;
@@ -423,8 +424,24 @@ h1 {
   font-weight: 800;
   color: #f8fafc;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
-  background: conic-gradient(#22d3ee 0deg, rgba(255, 255, 255, 0.1) 0deg);
+  background: radial-gradient(circle at center, rgba(15, 23, 42, 0.92) 60%, rgba(15, 23, 42, 0.92) 100%);
   border: 6px solid rgba(255, 255, 255, 0.08);
+}
+
+.prep-circle span {
+  position: relative;
+  z-index: 1;
+}
+
+.prep-circle::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  background: conic-gradient(#22d3ee var(--progress, 0deg), rgba(255, 255, 255, 0.12) 0deg);
+  -webkit-mask: radial-gradient(circle 66% at center, transparent 60%, #000 62%);
+  mask: radial-gradient(circle 66% at center, transparent 60%, #000 62%);
+  box-shadow: 0 10px 30px rgba(34, 211, 238, 0.25);
 }
 
 @media (max-width: 860px) {

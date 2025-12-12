@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import type { Mode } from '../types'
 import { formatTime } from '../utils/time'
 
@@ -69,9 +70,7 @@ export const SessionOverlay = ({
       {isPreparing ? (
         <div
           className="prep-circle"
-          style={{
-            background: `conic-gradient(#22d3ee ${prepProgress}deg, rgba(255,255,255,0.1) 0deg)`,
-          }}
+          style={{ '--progress': `${prepProgress}deg` } as CSSProperties}
         >
           <span>{prepCountdown}</span>
         </div>
